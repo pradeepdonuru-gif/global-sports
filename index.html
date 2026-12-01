@@ -139,7 +139,7 @@
   const CRIC_API_KEY = "7a8607d0-485b-4d9f-98c6-130d3e3b078e";
 
   let sportsData = [
-    { id: "def1", sport: "🎾 Tennis", status: "upcoming", title: "ATP World Tour Finals", score: "Starts Today at 09:30 PM IST", weather: "🏟️ Indoor Hard Court", venue: "Turin Arena, Italy", time: "Upcoming" },
+    { id: "def1", sport: "🎾 Tennis", status: "upcoming", title: "ATP World Tour Finals", score: "Starts Today at 10:30 PM IST", weather: "🏟️ Indoor Hard Court", venue: "Turin Arena, Italy", time: "Upcoming" },
     { id: "def2", sport: "🏎️ F1 Racing", status: "events", title: "Grand Prix Race Weekend", score: "Qualifying & Main Race Live", weather: "☀️ 28°C, Sunny", venue: "Yas Marina Circuit", time: "Global Event" }
   ];
 
@@ -169,9 +169,9 @@
           });
         });
       }
-    } catch (e) { console.log("Cricket API info:", e); }
+    } catch (e) {}
 
-    // 2. Live Football & Basketball (ESPN Public Feed - Fixed Index)
+    // 2. Live Football & Basketball (ESPN Public Feed)
     try {
       const endpoints = [
         { url: "https://espn.com", icon: "⚽ Premier League" },
@@ -183,10 +183,10 @@
         const data = await res.json();
         if (data && data.events) {
           data.events.slice(0, 4).forEach(ev => {
-            const comp = ev.competitions[0];
+            const comp = ev.competitions;
             if (comp && comp.competitors && comp.competitors.length >= 2) {
-              const t1 = comp.competitors[0];
-              const t2 = comp.competitors[1];
+              const t1 = comp.competitors;
+              const t2 = comp.competitors;
               const state = ev.status.type.state;
               let st = state === "in" ? "live" : (state === "pre" ? "upcoming" : "finished");
               liveList.push({
@@ -203,7 +203,7 @@
           });
         }
       }
-    } catch (e) { console.log("ESPN API info:", e); }
+    } catch (e) {}
 
     sportsData = liveList;
     renderMatches('all');
@@ -223,11 +223,6 @@
     container.innerHTML = '';
     const filtered = type === 'all' ? sportsData : sportsData.filter(m => m.status === type);
     
-    if (filtered.length === 0) {
-      container.innerHTML = '<div class="card"><p style="text-align:center; color:#8b949e;">No matches right now in this category.</p></div>';
-      return;
-    }
-
     filtered.forEach(m => {
       const ytSearch = "https://youtube.com" + encodeURIComponent(m.title + " live highlights");
       container.innerHTML += `
