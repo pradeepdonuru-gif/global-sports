@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorldCoupon360 - All World Sports Live Scores, Reels, Weather & Predictions</title>
+  <style>
+    :root {
+      --primary: #e63946;
+      --dark: #1d3557;
+      --bg: #0b0e14;
+      --card-bg: #161b22;
+      --text: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    #sports-hub { max-width: 1200px; margin: auto; padding: 15px; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; background: var(--dark); padding: 14px 20px; border-radius: 10px; flex-wrap: wrap; gap: 10px; }
+    .live-badge { background: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+    .countdown-banner { background: linear-gradient(135deg, #e63946, #1d3557); padding: 22px; border-radius: 12px; text-align: center; margin: 15px 0; box-shadow: 0 4px 15px rgba(230,57,70,0.3); }
+    .timer-box { display: flex; justify-content: center; gap: 15px; margin-top: 12px; }
+    .time-unit { background: rgba(0,0,0,0.45); padding: 10px 15px; border-radius: 8px; min-width: 65px; }
+    .time-unit span { display: block; font-size: 22px; font-weight: bold; color: #ffd166; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-top: 15px; }
+    .tab-btn { background: var(--card-bg); color: #fff; border: 1px solid #30363d; padding: 9px 16px; border-radius: 20px; cursor: pointer; white-space: nowrap; font-weight: 600; }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); }
+
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 15px; margin-top: 15px; }
+    .card { background: var(--card-bg); border: 1px solid #30363d; border-radius: 10px; padding: 15px; }
+    .card h3 { margin-top: 0; color: #ffd166; font-size: 16px; border-bottom: 1px solid #30363d; padding-bottom: 8px; }
+
+    .btn-group { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .action-btn { flex: 1; min-width: 95px; text-align: center; padding: 9px 8px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; cursor: pointer; border: none; }
+    .btn-ticket { background: #2a9d8f; color: white; }
+    .btn-stream { background: #e76f51; color: white; }
+    .btn-notify { background: #457b9d; color: white; }
+
+    .reels-wrapper { display: flex; gap: 12px; overflow-x: auto; padding: 10px 0; }
+    .reel-card { min-width: 190px; height: 310px; background: #000; border-radius: 12px; position: relative; overflow: hidden; border: 2px solid #30363d; flex-shrink: 0; }
+    .reel-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); padding: 10px; font-size: 12px; pointer-events: none; }
+
+    .poll-option { background: #21262d; padding: 10px 12px; margin: 6px 0; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; }
+    .poll-option:hover { background: #30363d; }
+    .ad-slot { text-align: center; margin: 12px 0; overflow: hidden; }
+  </style>
+</head>
+<body>
+<div id="sports-hub">
+  <div class="header-bar">
+    <div><strong>🌍 WORLDCOUPON360 SPORTS LIVE</strong> <span class="live-badge">● LIVE</span></div>
+    <div style="font-size: 13px;">
+      👁️ Watching Now: <strong id="live-viewers">14,820</strong> | 
+      🕒 <span id="live-clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="ad-slot"></div>
+
+  <div class="countdown-banner">
+    <div style="font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">🔥 Mega Clash Starts In</div>
+    <h2 style="margin: 6px 0;">INDIA vs AUSTRALIA - World Championship Final</h2>
+    <div style="font-size: 12px; opacity: 0.95;">📍 Narendra Modi Stadium, Ahmedabad | 🌤️ 28°C Clear Sky, Humidity 45%</div>
+    <div class="timer-box">
+      <div class="time-unit"><span id="cd-hours">04</span>Hours</div>
+      <div class="time-unit"><span id="cd-mins">35</span>Mins</div>
+      <div class="time-unit"><span id="cd-secs">20</span>Secs</div>
+    </div>
+    <div class="btn-group" style="max-width: 460px; margin: 15px auto 0;">
+      <button class="action-btn btn-notify" onclick="enableNotifications()">🔔 Match Alerts</button>
+      <a href="https://bookmyshow.com" target="_blank" class="action-btn btn-ticket">🎟️ Book Tickets</a>
+      <a href="https://youtube.com" target="_blank" class="action-btn btn-stream">📺 Live Stream</a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="filterMatches('all', this)">🌍 All Sports</button>
+    <button class="tab-btn" onclick="filterMatches('live', this)">🔴 Live Scores</button>
+    <button class="tab-btn" onclick="filterMatches('upcoming', this)">📅 Upcoming</button>
+    <button class="tab-btn" onclick="filterMatches('finished', this)">✅ Finished</button>
+    <button class="tab-btn" onclick="filterMatches('events', this)">🏆 Global Events</button>
+  </div>
+
+  <div class="grid-container" id="matches-list">
+    <div class="card"><p style="text-align:center; color:#ffd166;">⏳ Loading Real-Time World Live Scores...</p></div>
+  </div>
+  <div class="card" style="margin-top: 20px;">
+    <h3>🎬 Match Reels & Viral Moments (Swipe ➡️)</h3>
+    <div class="reels-wrapper" id="reels-container">
+      <div class="reel-card">
+        <iframe width="100%" height="100%" src="https://youtube.com" frameborder="0" allowfullscreen></iframe>
+        <div class="reel-overlay"><strong>🏏 Last Over Thriller!</strong><br>❤️ 68.4K Views</div>
+      </div>
+      <div class="reel-card">
+        <iframe width="100%" height="100%" src="https://youtube.com" frameborder="0" allowfullscreen></iframe>
+        <div class="reel-overlay"><strong>⚽ Top Corner Goal!</strong><br>❤️ 91.2K Views</div>
+      </div>
+      <div class="reel-card">
+        <iframe width="100%" height="100%" src="https://youtube.com" frameborder="0" allowfullscreen></iframe>
+        <div class="reel-overlay"><strong>🏀 Dunk of the Year</strong><br>❤️ 42.5K Views</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-container">
+    <div class="card">
+      <h3>📊 AI Data Prediction & Winning Strategy</h3>
+      <p style="font-size: 13px;"><strong>Win Probability:</strong> Team A (62%) vs Team B (38%)</p>
+      <div style="background:#30363d; height:10px; border-radius:5px; overflow:hidden; margin-bottom:10px;">
+        <div style="background:#2a9d8f; width:62%; height:100%;"></div>
+      </div>
+      <ul style="font-size: 13px; padding-left: 18px; line-height: 1.6;">
+        <li><strong>Pitch/Venue Data:</strong> Batting friendly, avg 1st innings score 185.</li>
+        <li><strong>Weather Impact:</strong> Dew expected after 8 PM; chasing teams have 70% win rate.</li>
+        <li><strong>Winning Strategy:</strong> Attack in powerplay overs; use spin in middle overs.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>🗳️ Fan Opinion Poll: Who Will Win Today?</h3>
+      <div id="poll-box">
+        <div class="poll-option" onclick="votePoll(1)"><span>🇮🇳 India / Home Team</span> <strong id="v1">64%</strong></div>
+        <div class="poll-option" onclick="votePoll(2)"><span>🇦🇺 Australia / Away Team</span> <strong id="v2">36%</strong></div>
+      </div>
+      <p id="poll-msg" style="font-size: 12px; color: #2a9d8f; margin-top: 8px;"></p>
+      
+      <h3 style="margin-top:15px;">⭐ Key Players & Stadium Info</h3>
+      <p style="font-size: 12px; line-height: 1.5;">
+        <strong>Top Players:</strong> V. Kohli (Avg 58.4), J. Bumrah (Econ 4.6)<br>
+        <strong>Stadium Capacity:</strong> 132,000 | <strong>Surface:</strong> Red & Black Soil
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CRIC_API_KEY = "7a8607d0-485b-4d9f-98c6-130d3e3b078e";
+
+  let sportsData = [
+    { id: "def1", sport: "🎾 Tennis", status: "upcoming", title: "ATP World Tour Finals", score: "Starts Today at 09:30 PM IST", weather: "🏟️ Indoor Hard Court", venue: "Turin Arena, Italy", time: "Upcoming" },
+    { id: "def2", sport: "🏎️ F1 Racing", status: "events", title: "Grand Prix Race Weekend", score: "Qualifying & Main Race Live", weather: "☀️ 28°C, Sunny", venue: "Yas Marina Circuit", time: "Global Event" }
+  ];
+
+  async function fetchWorldSports() {
+    let liveList = [...sportsData];
+
+    // 1. Live World Cricket (CricAPI)
+    try {
+      const cUrl = "https://cricapi.com" + CRIC_API_KEY + "&offset=0";
+      const res = await fetch(cUrl);
+      const data = await res.json();
+      if (data && data.data && data.data.length > 0) {
+        data.data.slice(0, 8).forEach(m => {
+          let sc = (m.score && m.score.length > 0)
+            ? m.score.map(s => `${s.inning}: ${s.r}/${s.w} (${s.o} ov)`).join(" | ")
+            : (m.status || "Match Scheduled");
+          let st = (m.matchStarted && !m.matchEnded) ? "live" : (!m.matchStarted ? "upcoming" : "finished");
+          liveList.unshift({
+            id: m.id,
+            sport: "🏏 Cricket (" + (m.matchType ? m.matchType.toUpperCase() : "INTL") + ")",
+            status: st,
+            title: m.name,
+            score: sc,
+            weather: "🌤️ Live Stadium Feed",
+            venue: m.venue || "International Cricket Ground",
+            time: st === "live" ? "🔴 LIVE NOW" : (m.status || "Upcoming")
+          });
+        });
+      }
+    } catch (e) { console.log("Cricket API info:", e); }
+
+    // 2. Live Football & Basketball (ESPN Public Feed - Fixed Index)
+    try {
+      const endpoints = [
+        { url: "https://espn.com", icon: "⚽ Premier League" },
+        { url: "https://espn.com", icon: "⚽ La Liga" },
+        { url: "https://espn.com", icon: "🏀 NBA Basketball" }
+      ];
+      for (let ep of endpoints) {
+        const res = await fetch(ep.url);
+        const data = await res.json();
+        if (data && data.events) {
+          data.events.slice(0, 4).forEach(ev => {
+            const comp = ev.competitions[0];
+            if (comp && comp.competitors && comp.competitors.length >= 2) {
+              const t1 = comp.competitors[0];
+              const t2 = comp.competitors[1];
+              const state = ev.status.type.state;
+              let st = state === "in" ? "live" : (state === "pre" ? "upcoming" : "finished");
+              liveList.push({
+                id: ev.id,
+                sport: ep.icon,
+                status: st,
+                title: ev.name,
+                score: `${t1.team.abbreviation} ${t1.score} - ${t2.score} ${t2.team.abbreviation} (${ev.status.type.shortDetail})`,
+                weather: "🌤️ Live Match Feed",
+                venue: comp.venue ? comp.venue.fullName : "International Arena",
+                time: state === "in" ? "🔴 LIVE NOW" : ev.status.type.shortDetail
+              });
+            }
+          });
+        }
+      }
+    } catch (e) { console.log("ESPN API info:", e); }
+
+    sportsData = liveList;
+    renderMatches('all');
+  }
+
+  function filterMatches(type, btn) {
+    if (btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderMatches(type);
+  }
+
+  function renderMatches(type) {
+    const container = document.getElementById('matches-list');
+    if (!container) return;
+    container.innerHTML = '';
+    const filtered = type === 'all' ? sportsData : sportsData.filter(m => m.status === type);
+    
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="card"><p style="text-align:center; color:#8b949e;">No matches right now in this category.</p></div>';
+      return;
+    }
+
+    filtered.forEach(m => {
+      const ytSearch = "https://youtube.com" + encodeURIComponent(m.title + " live highlights");
+      container.innerHTML += `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:#8b949e;">
+            <span>${m.sport}</span>
+            <span style="color:#ffd166; font-weight:bold;">${m.time}</span>
+          </div>
+          <h4 style="margin:8px 0; font-size:16px;">${m.title}</h4>
+          <div style="font-size:15px; font-weight:bold; color:#2a9d8f; margin-bottom:6px;">${m.score}</div>
+          <div style="font-size:12px; color:#c9d1d9;">📍 ${m.venue}</div>
+          <div style="font-size:12px; color:#c9d1d9;">🌦️ Weather: ${m.weather}</div>
+          <div class="btn-group">
+            <a href="https://bookmyshow.com" target="_blank" class="action-btn btn-ticket">🎟️ Tickets</a>
+            <a href="${ytSearch}" target="_blank" class="action-btn btn-stream">📺 Stream</a>
+            <button class="action-btn btn-notify" onclick="sendDemoAlert('${m.title}')">🔔 Alert</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  setInterval(() => {
+    document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
+    let vw = document.getElementById('live-viewers');
+    let v = parseInt(vw.innerText.replace(/,/g, '')) || 14820;
+    v += Math.floor(Math.random() * 19) - 8;
+    vw.innerText = v.toLocaleString();
+  }, 2000);
+
+  let totalSeconds = 4 * 3600 + 35 * 60 + 20;
+  setInterval(() => {
+    if (totalSeconds > 0) {
+      totalSeconds--;
+      document.getElementById('cd-hours').innerText = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      document.getElementById('cd-mins').innerText = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      document.getElementById('cd-secs').innerText = String(totalSeconds % 60).padStart(2, '0');
+    }
+  }, 1000);
+
+  function enableNotifications() {
+    if (!("Notification" in window)) alert("Browser does not support notifications.");
+    else Notification.requestPermission().then(p => {
+      if (p === "granted") new Notification("🏆 Live Sports Alerts ON!", { body: "You will get live score & win alerts!" });
+    });
+  }
+  function sendDemoAlert(name) { alert("🔔 Alert active for: " + name); }
+  function votePoll(opt) {
+    document.getElementById('poll-msg').innerText = "✅ Vote recorded!";
+    document.getElementById('v1').innerText = opt === 1 ? "65%" : "63%";
+    document.getElementById('v2').innerText = opt === 1 ? "35%" : "37%";
+  }
+
+  fetchWorldSports();
+  setInterval(fetchWorldSports, 120000);
+</script>
+</body>
+</html>
