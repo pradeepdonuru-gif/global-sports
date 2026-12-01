@@ -171,7 +171,7 @@
       }
     } catch (e) {}
 
-    // 2. Live Football & Basketball (ESPN Public Feed)
+    // 2. Live Football & Basketball (ESPN Public Feed using .at(0) & .at(1))
     try {
       const endpoints = [
         { url: "https://espn.com", icon: "⚽ Premier League" },
@@ -183,10 +183,10 @@
         const data = await res.json();
         if (data && data.events) {
           data.events.slice(0, 4).forEach(ev => {
-            const comp = ev.competitions;
+            const comp = ev.competitions ? ev.competitions.at(0) : null;
             if (comp && comp.competitors && comp.competitors.length >= 2) {
-              const t1 = comp.competitors;
-              const t2 = comp.competitors;
+              const t1 = comp.competitors.at(0);
+              const t2 = comp.competitors.at(1);
               const state = ev.status.type.state;
               let st = state === "in" ? "live" : (state === "pre" ? "upcoming" : "finished");
               liveList.push({
@@ -276,8 +276,10 @@
     document.getElementById('v2').innerText = opt === 1 ? "35%" : "37%";
   }
 
+  renderMatches('all');
   fetchWorldSports();
   setInterval(fetchWorldSports, 120000);
 </script>
 </body>
 </html>
+
