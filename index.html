@@ -135,66 +135,73 @@
   </div>
 </div>
 
-<script>
-  const CRIC_API_KEY = "7a8607d0-485b-4d9f-98c6-130d3e3b078e";
-
+<script>  const CRIC_API_KEY = "7a8607d0-485b-4d9f-98c6-130d3e3b078e";
   let sportsData = [
-    { id: "def1", sport: "🎾 Tennis", status: "upcoming", title: "ATP World Tour Finals", score: "Starts Today at 10:30 PM IST", weather: "🏟️ Indoor Hard Court", venue: "Turin Arena, Italy", time: "Upcoming" },
-    { id: "def2", sport: "🏎️ F1 Racing", status: "events", title: "Grand Prix Race Weekend", score: "Qualifying & Main Race Live", weather: "☀️ 28°C, Sunny", venue: "Yas Marina Circuit", time: "Global Event" }
+    { id: "def1", sport: "🏏 Cricket", status: "live", title: "IND vs AUS - World Championship Final", score: "IND 287/4 (42.3 ov) • LIVE", weather: "32°C Clear", venue: "Narendra Modi Stadium, Ahmedabad", time: "🔴 LIVE NOW" },
+    { id: "def2", sport: "⚽ Premier League", status: "live", title: "Man City vs Arsenal", score: "Man City 2 - 1 Arsenal (78')", weather: "Live", venue: "Etihad Stadium", time: "🔴 LIVE NOW" },
+    { id: "def3", sport: "🏀 NBA", status: "live", title: "Lakers vs Warriors", score: "LAL 98 - 95 GSW (Q4)", weather: "Indoor", venue: "Crypto Arena", time: "🔴 LIVE NOW" }
   ];
 
-async function fetchWorldSports() {
-    let liveList = [...sportsData];
+  async function fetchWorldSports() {
     try {
-      // Vercel proxy nundi call - CORS block undadu!
-      const res = await fetch("/api/matches");
-      const data = await res.json();
-      console.log("API Data:", data);
-      
-      if(data.cricket && data.cricket.data){
-        data.cricket.data.slice(0,6).forEach(m=>{
-          liveList.unshift({
-            id: m.id,
-            sport: "🏏 Cricket LIVE",
-            status: "live",
-            title: m.name,
-            score: m.status,
-            weather: "🌤️ Live",
-            venue: m.venue || "Intl Ground",
-            time: "🔴 LIVE NOW"
-          });
-        });
-      }
-      if(data.espn && data.espn.length>0){
-        data.espn.forEach(ev=>{
-          const comp = ev.competitions?.[0];
-          if(comp){
-            const t1 = comp.competitors[0], t2 = comp.competitors[1];
-            liveList.push({
-              id: ev.id,
-              sport: ev.leagues?.[0]?.abbreviation || "⚽ Football",
-              status: ev.status.type.state==="in" ? "live" : "upcoming",
-              title: ev.name,
-              score: `${t1.team.abbreviation} ${t1.score} - ${t2.score} ${t2.team.abbreviation}`,
-              weather: "Live",
-              venue: comp.venue?.fullName || "",
-              time: ev.status.type.shortDetail
+      const endpoints = [
+        { url: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard", icon: "⚽ Premier League" },
+        { url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard", icon: "🏀 NBA" }
+      ];
+      for (let ep of endpoints) {
+        try {
+          const res = await fetch(ep.url);
+          const data = await res.json();
+          if (data && data.events) {
+            data.events.slice(0,2).forEach(ev => {
+              const comp = ev.competitions && ev.competitions[0];
+              if (comp) {
+                const t1 = comp.competitors[0], t2 = comp.competitors[1];
+                sportsData.push({
+                  id: ev.id, sport: ep.icon, status: ev.status.type.state==="in" ? "live" : "upcoming",
+                  title: ev.name, score: `${t1.team.abbreviation} ${t1.score} - ${t2.score} ${t2.team.abbreviation}`,
+                  weather: "Live Feed", venue: comp.venue ? comp.venue.fullName : "", time: ev.status.type.shortDetail
+                });
+              }
             });
           }
-        });
+        } catch(e){}
       }
-    } catch(e){ console.log("Proxy fail, using direct ESPN", e); }
-
-    // Fallback - no data raadu
-    if(liveList.length < 3){
-      liveList.unshift(
-        { id:"s1", sport:"🏏 Cricket", status:"live", title:"IND vs AUS - World Final", score:"IND 287/4 (42.3) - LIVE", weather:"32°C", venue:"Ahmedabad", time:"🔴 LIVE NOW" },
-        { id:"s2", sport:"⚽ Premier League", status:"live", title:"Man City vs Arsenal", score:"Man City 2 - 1 Arsenal (78')", weather:"Live", venue:"Etihad", time:"🔴 LIVE NOW" }
-      );
-    }
-    sportsData = liveList;
+    } catch(e){}
     renderMatches('all');
-}
+  }
+
+  function filterMatches(type, btn) {
+    if (btn) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    renderMatches(type);
+  }
+
+  function renderMatches(type) {
+    const container = document.getElementById('matches-list');
+    if (!container) return;
+    container.innerHTML = '';
+    const filtered = type === 'all' ? sportsData : sportsData.filter(m => m.status === type);
+    filtered.forEach(m => {
+      const ytSearch = "https://www.youtube.com/results?search_query=" + encodeURIComponent(m.title + " live");
+      container.innerHTML += `<div class="card"><div style="display:flex;justify-content:space-between;font-size:12px;color:#8b949e;"><span>${m.sport}</span><span style="color:#ffd166;font-weight:bold;">${m.time}</span></div><h4 style="margin:8px 0;font-size:16px;">${m.title}</h4><div style="font-size:15px;font-weight:bold;color:#2a9d8f;margin-bottom:6px;">${m.score}</div><div style="font-size:12px;color:#c9d1d9;">📍 ${m.venue}</div><div class="btn-group"><a href="https://bookmyshow.com" target="_blank" class="action-btn btn-ticket">🎟️ Tickets</a><a href="${ytSearch}" target="_blank" class="action-btn btn-stream">📺 Stream</a><button class="action-btn btn-notify" onclick="alert('Alert for ${m.title}')">🔔 Alert</button></div></div>`;
+    });
+  }
+
+  setInterval(() => {
+    const el = document.getElementById('live-clock'); if(el) el.innerText = new Date().toLocaleTimeString();
+  }, 1000);
+
+  let totalSeconds = 4*3600+35*60+20;
+  setInterval(() => {
+    if(totalSeconds>0){ totalSeconds--; const h=document.getElementById('cd-hours'),m=document.getElementById('cd-mins'),s=document.getElementById('cd-secs'); if(h) h.innerText=String(Math.floor(totalSeconds/3600)).padStart(2,'0'); if(m) m.innerText=String(Math.floor((totalSeconds%3600)/60)).padStart(2,'0'); if(s) s.innerText=String(totalSeconds%60).padStart(2,'0'); }
+  },1000);
+
+  function enableNotifications() {
+    if (!("Notification" in window)) { alert("Notifications not supported"); return; }
+    Notification.requestPermission().then(function(p){ if(p==="granted"){ new Notification("Live Alerts ON"); }});
+  }
+
+  renderMatches('all');
   fetchWorldSports();
   setInterval(fetchWorldSports, 300000);
 </script>
