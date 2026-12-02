@@ -1,0 +1,46 @@
+name: global_sports
+description: Global Sports - All Sports live scores, social & stories. Covers Cricket, Football, UCL, IPL, NBA, NFL, F1, Tennis, Kabaddi, Hockey, WWE, eSports.
+
+publish_to: 'none'
+version: 1.0.0+12
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  # Networking & Realtime
+  http: ^1.2.1
+  dio: ^5.4.1
+  socket_io_client: ^2.0.3+1
+  # Firebase
+  firebase_core: ^2.24.2
+  firebase_messaging: ^14.9.4
+  firebase_analytics: ^10.8.0
+  # Media
+  video_player: ^2.8.2
+  cached_network_image: ^3.3.0
+  # State
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.4
+  # UI
+  google_fonts: ^6.2.1
+  shimmer: ^3.0.0
+  lottie: ^3.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.3
+  riverpod_generator: ^2.4.0
+  build_runner: ^2.4.9
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/lotties/
