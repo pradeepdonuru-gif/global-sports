@@ -22,7 +22,7 @@ body{font-family:Inter,system-ui,sans-serif;background:#f6f7f8;color:#0f172a;pad
 .match-top{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:10px}
 .teams{display:flex;justify-content:space-between;align-items:center}
 .team{text-align:center}
-.flag{width:36px;height:36px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;margin:0 auto 6px}
+.flag{width:36px;height:36px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 6px}
 .vs{font-weight:800;color:#0f6fff}
 .headline{display:flex;gap:12px;background:#fff;margin:10px 16px;border-radius:14px;padding:10px;border:1px solid #e2e8f0}
 .headline img{width:90px;height:70px;border-radius:10px;object-fit:cover}
@@ -40,80 +40,89 @@ body{font-family:Inter,system-ui,sans-serif;background:#f6f7f8;color:#0f172a;pad
 </head>
 <body>
 <div class="header">
-<div class="logo">WORLD <span>SPORTS</span></div>
-<div class="search" onclick="document.getElementById('s').focus()"><input id="s" placeholder="Search matches..." style="border:none;background:transparent;outline:none;width:100%" oninput="filter()"></div>
+<div class="logo">🌍 WORLD <span>SPORTS</span></div>
+<div class="search" onclick="document.getElementById('s').focus()">🔍 <input id="s" placeholder="Search matches..." style="border:none;background:transparent;outline:none;width:100%" oninput="filter()"></div>
 <div style="width:32px;height:32px;border-radius:50%;background:#0f6fff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">P</div>
 </div>
+
 <div class="pills" id="pills"></div>
+
 <div id="home" class="tab active">
 <div class="hero" onclick="openNews()">
 <img src="https://images.unsplash.com/photo-1543351611-58f69d7c1781?w=800" id="heroImg">
 <div class="hero-text">
-<div style="font-size:11px;background:#ef4444;display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:6px">LIVE SPORTS NEWS</div>
+<div style="font-size:11px;background:#ef4444;display:inline-block;padding:2px 8px;border-radius:4px;margin-bottom:6px">🔴 LIVE SPORTS NEWS</div>
 <div id="heroTitle" style="font-weight:700;font-size:15px">Ravi Shastri: Momentum is with India - Expect Fireworks!</div>
-<div style="font-size:11px;opacity:.7;margin-top:4px">5 mins ago - Tap to Read</div>
+<div style="font-size:11px;opacity:.7;margin-top:4px">5 mins ago • Tap to Read ></div>
 </div>
 </div>
 <div id="matches"></div>
 <h4 style="margin:16px;font-size:13px;letter-spacing:1px;color:#64748b">TOP HEADLINES</h4>
 <div id="headlines"></div>
 </div>
+
 <div id="liveTab" class="tab">
-<h4 style="margin:16px">LIVE NOW - All Sports</h4>
+<h4 style="margin:16px">🔴 LIVE NOW - All Sports</h4>
 <div id="liveMatches"></div>
 </div>
+
 <div id="matchesTab" class="tab">
 <div style="display:flex;gap:8px;padding:12px 16px">
 <button class="pill active" onclick="setSeg(this,'live')">Live</button>
 <button class="pill" onclick="setSeg(this,'upcoming')">Upcoming</button>
 <button class="pill" onclick="setSeg(this,'recent')">Recent</button>
-<button class="pill" onclick="setSeg(this,'my')">My Matches</button>
+<button class="pill" onclick="setSeg(this,'my')">⭐ My Matches</button>
 </div>
 <div id="allMatches"></div>
 </div>
+
 <div id="socialTab" class="tab">
 <div style="padding:16px">
 <div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #e2e8f0;margin-bottom:10px">
-<h4>Poll: Who will win UCL?</h4>
+<h4>📊 Poll: Who will win UCL?</h4>
 <div style="margin-top:10px">
 <div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-bottom:6px;cursor:pointer" onclick="this.style.background='#dbeafe'">Real Madrid 62%</div>
 <div style="background:#f1f5f9;border-radius:8px;padding:8px;cursor:pointer" onclick="this.style.background='#dbeafe'">Man City 38%</div>
 </div>
 </div>
-<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #e2e8f0">Trending: Virat Kohli 88* - Fans go crazy! #INDvsNZ</div>
+<div style="background:#fff;border-radius:14px;padding:14px;border:1px solid #e2e8f0">🔥 Trending: Virat Kohli 88* - Fans go crazy! #INDvsNZ</div>
 </div>
 </div>
+
 <div id="storiesTab" class="tab">
 <div style="display:flex;gap:12px;padding:12px 16px;overflow-x:auto">
-<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#f59e0b,#ef4444);padding:3px"><div style="width:100%;height:100%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700">IN</div></div><div style="font-size:10px;margin-top:4px">India</div></div>
-<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#0f6fff,#06b6d4);padding:3px"><div style="width:100%;height:100%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700">UCL</div></div><div style="font-size:10px;margin-top:4px">UCL</div></div>
-<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#8b5cf6,#ec4899);padding:3px"><div style="width:100%;height:100%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700">NBA</div></div><div style="font-size:10px;margin-top:4px">NBA</div></div>
+<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#f59e0b,#ef4444);padding:3px"><div style="width:100%;height:100%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center">🏏</div></div><div style="font-size:10px;margin-top:4px">India</div></div>
+<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#0f6fff,#06b6d4);padding:3px"><div style="width:100%;height:100%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center">⚽</div></div><div style="font-size:10px;margin-top:4px">UCL</div></div>
+<div style="text-align:center"><div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(45deg,#8b5cf6,#ec4899);padding:3px"><div style="width:100%;height:100%;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center">🏀</div></div><div style="font-size:10px;margin-top:4px">NBA</div></div>
 </div>
 <div id="reels" style="padding:0 16px"></div>
 </div>
+
 <div class="bottom-nav">
-<button class="nav-btn active" onclick="go('home',this)">Home</button>
-<button class="nav-btn" onclick="go('liveTab',this)">Live</button>
-<button class="nav-btn" onclick="go('matchesTab',this)">Matches</button>
-<button class="nav-btn" onclick="go('socialTab',this)">Social</button>
-<button class="nav-btn" onclick="go('storiesTab',this)">Stories</button>
+<button class="nav-btn active" onclick="go('home',this)">🏠<br>Home</button>
+<button class="nav-btn" onclick="go('liveTab',this)">🔴<br>Live</button>
+<button class="nav-btn" onclick="go('matchesTab',this)">📅<br>Matches</button>
+<button class="nav-btn" onclick="go('socialTab',this)">👥<br>Social</button>
+<button class="nav-btn" onclick="go('storiesTab',this)">📖<br>Stories</button>
 </div>
+
 <div class="modal" id="modal" onclick="if(event.target==this)closeM()">
 <div class="modal-box">
-<div style="display:flex;justify-content:space-between"><h3 id="mTitle">Match Detail</h3><button onclick="closeM()" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px">X</button></div>
+<div style="display:flex;justify-content:space-between"><h3 id="mTitle">Match Detail</h3><button onclick="closeM()" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px">✕</button></div>
 <div id="mBody" style="margin-top:12px;font-size:14px"></div>
 </div>
 </div>
+
 <script>
 const data=[
-{id:1,sport:"UCL",title:"Real Madrid vs Man City",t1:"RMA",t2:"MCI",score:"2 - 1 (78')",status:"live",time:"Today 01:45 AM",venue:"Santiago Bernabeu",img:"UCL"},
-{id:2,sport:"Cricket",title:"Australia vs England - 5th T20I",t1:"AUS",t2:"ENG",score:"AUS 187/4 (19.2)",status:"live",time:"Today 01:45 PM",venue:"Manuka Oval",img:"CRIC"},
-{id:3,sport:"NBA",title:"Lakers vs Warriors",t1:"LAL",t2:"GSW",score:"98 - 95 Q4",status:"live",time:"Live Now",venue:"Crypto Arena",img:"NBA"},
-{id:4,sport:"F1",title:"Abu Dhabi GP",t1:"VER",t2:"LEC",score:"Lap 52/58",status:"live",time:"Live Now",venue:"Yas Marina",img:"F1"},
-{id:5,sport:"Tennis",title:"Wimbledon Final - Alcaraz vs Sinner",t1:"ALC",t2:"SIN",score:"6-4, 3-6, 4-3",status:"upcoming",time:"Tomorrow 6 PM",venue:"Centre Court",img:"TEN"},
-{id:6,sport:"IPL",title:"CSK vs MI",t1:"CSK",t2:"MI",score:"Starts 7:30 PM",status:"upcoming",time:"Today 7:30 PM",venue:"Chepauk",img:"IPL"},
-{id:7,sport:"NFL",title:"Chiefs vs 49ers",t1:"KC",t2:"SF",score:"KC Won 25-22",status:"recent",time:"Yesterday",venue:"Las Vegas",img:"NFL"},
-{id:8,sport:"UCL",title:"Barcelona vs Bayern",t1:"BAR",t2:"BAY",score:"BAR Won 3-0",status:"recent",time:"2 days ago",venue:"Camp Nou",img:"UCL"}
+{id:1,sport:"UCL",title:"Real Madrid vs Man City",t1:"🇪🇸 RMA",t2:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 MCI",score:"2 - 1 (78')",status:"live",time:"Today 01:45 AM",venue:"Santiago Bernabeu",img:"⚽"},
+{id:2,sport:"Cricket",title:"Australia vs England - 5th T20I",t1:"🇦🇺 AUS",t2:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 ENG",score:"AUS 187/4 (19.2)",status:"live",time:"Today 01:45 PM",venue:"Manuka Oval",img:"🏏"},
+{id:3,sport:"NBA",title:"Lakers vs Warriors",t1:"🟡 LAL",t2:"🔵 GSW",score:"98 - 95 Q4",status:"live",time:"Live Now",venue:"Crypto Arena",img:"🏀"},
+{id:4,sport:"F1",title:"Abu Dhabi GP",t1:"🏁 VER",t2:"🏁 LEC",score:"Lap 52/58",status:"live",time:"Live Now",venue:"Yas Marina",img:"🏁"},
+{id:5,sport:"Tennis",title:"Wimbledon Final - Alcaraz vs Sinner",t1:"🇪🇸 ALC",t2:"🇮🇹 SIN",score:"6-4, 3-6, 4-3",status:"upcoming",time:"Tomorrow 6 PM",venue:"Centre Court",img:"🎾"},
+{id:6,sport:"IPL",title:"CSK vs MI",t1:"💛 CSK",t2:"💙 MI",score:"Starts 7:30 PM",status:"upcoming",time:"Today 7:30 PM",venue:"Chepauk",img:"🏏"},
+{id:7,sport:"NFL",title:"Chiefs vs 49ers",t1:"🔴 KC",t2:"🔴 SF",score:"KC Won 25-22",status:"recent",time:"Yesterday",venue:"Las Vegas",img:"🏈"},
+{id:8,sport:"UCL",title:"Barcelona vs Bayern",t1:"🔵 BAR",t2:"🔴 BAY",score:"BAR Won 3-0",status:"recent",time:"2 days ago",venue:"Camp Nou",img:"⚽"}
 ];
 const news=[
 {title:"Ravi Shastri: Momentum is with India - Expect Fireworks in Next Session!",img:"https://images.unsplash.com/photo-1543351611-58f69d7c1781?w=800"},
@@ -136,11 +145,11 @@ let filtered=data.filter(d=>(activeSport=="All"||(activeSport=="Live"?d.status==
 document.getElementById('matches').innerHTML=filtered.map(m=>card(m)).join('')||'<div style="padding:20px;text-align:center;color:#94a3b8">No matches</div>';
 document.getElementById('liveMatches').innerHTML=data.filter(d=>d.status=="live").map(m=>card(m)).join('');
 document.getElementById('allMatches').innerHTML=filtered.map(m=>card(m)).join('');
-document.getElementById('headlines').innerHTML=`<div class="headline" onclick="openNews()"><img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=300"><div><div style="font-weight:700;font-size:13px">India clinches thrilling win in 4th T20</div><div style="font-size:11px;color:#64748b;margin-top:4px">Crowd erupts as Virat seals it - 15 HRS AGO</div></div></div>`;
-document.getElementById('reels').innerHTML=data.slice(0,3).map(m=>`<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #e2e8f0"> ${m.title} Highlights - Watch on YouTube<br><a href="https://youtube.com/results?search_query=${encodeURIComponent(m.title)}" target="_blank" style="color:#0f6fff;font-size:12px">Watch Reel ></a></div>`).join('');
+document.getElementById('headlines').innerHTML=`<div class="headline" onclick="openNews()"><img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=300"><div><div style="font-weight:700;font-size:13px">India clinches thrilling win in 4th T20</div><div style="font-size:11px;color:#64748b;margin-top:4px">Crowd erupts as Virat seals it • 15 HRS AGO</div></div></div>`;
+document.getElementById('reels').innerHTML=data.slice(0,3).map(m=>`<div style="background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #e2e8f0">▶️ ${m.title} Highlights - Watch on YouTube<br><a href="https://youtube.com/results?search_query=${encodeURIComponent(m.title)}" target="_blank" style="color:#0f6fff;font-size:12px">Watch Reel ></a></div>`).join('');
 }
 function card(m){
-return `<div class="match-card" onclick="openMatch(${m.id})"><div class="match-top"><span>${m.img} ${m.sport} - ${m.venue}</span><span>${m.status=="live"?'<span class=live-dot></span> ':''}${m.time}</span></div><div class="teams"><div class="team"><div class="flag">${m.t1}</div><div style="font-size:11px;font-weight:700">${m.t1}</div></div><div style="text-align:center"><div class="vs">VS</div><div style="font-size:12px;font-weight:700;margin-top:4px;color:#0f172a">${m.score}</div></div><div class="team"><div class="flag">${m.t2}</div><div style="font-size:11px;font-weight:700">${m.t2}</div></div></div></div>`;
+return `<div class="match-card" onclick="openMatch(${m.id})"><div class="match-top"><span>${m.img} ${m.sport} • ${m.venue}</span><span>${m.status=="live"?'<span class=live-dot></span> ':''}${m.time}</span></div><div class="teams"><div class="team"><div class="flag">${m.t1.split(' ')[0]}</div><div style="font-size:11px;font-weight:700">${m.t1}</div></div><div style="text-align:center"><div class="vs">VS</div><div style="font-size:12px;font-weight:700;margin-top:4px;color:#0f172a">${m.score}</div></div><div class="team"><div class="flag">${m.t2.split(' ')[0]}</div><div style="font-size:11px;font-weight:700">${m.t2}</div></div></div></div>`;
 }
 function go(id,btn){
 document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active');
@@ -149,12 +158,12 @@ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));b
 function setSeg(el,type){
 el.parentElement.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');
 let list=data;if(type!="my"){if(type=="live")list=data.filter(d=>d.status=="live");else if(type=="upcoming")list=data.filter(d=>d.status=="upcoming");else if(type=="recent")list=data.filter(d=>d.status=="recent");}
-else list=my.length?my:[{...data[0],title:"No favorites yet - Star a match!"}];
+else list=my.length?my:[{...data[0],title:"⭐ No favorites yet - Star a match!"}];
 document.getElementById('allMatches').innerHTML=list.map(m=>card(m)).join('');
 }
 function openMatch(id){
 const m=data.find(d=>d.id==id);document.getElementById('mTitle').innerText=m.title;
-document.getElementById('mBody').innerHTML=`<div style="font-weight:700">${m.t1} ${m.score} ${m.t2}</div><div style="margin-top:8px;color:#64748b"> ${m.venue} - ${m.time}</div><div style="margin-top:12px"><button onclick="my.push(data.find(d=>d.id==${id}));alert('Added to My Matches')" style="background:#0f172a;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-size:12px">Add to My Matches</button> <a href="https://youtube.com/results?search_query=${encodeURIComponent(m.title+' live')}" target="_blank" style="background:#0f6fff;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;text-decoration:none">Watch Live</a></div><div style="margin-top:14px;background:#f8fafc;padding:10px;border-radius:10px"><b>Commentary:</b><br>- ${m.t1} dominating<br>- Last over: 4,6,1,W,4<br>- Crowd is buzzing!</div>`;
+document.getElementById('mBody').innerHTML=`<div style="font-weight:700">${m.t1} ${m.score} ${m.t2}</div><div style="margin-top:8px;color:#64748b">📍 ${m.venue} • ${m.time}</div><div style="margin-top:12px"><button onclick="my.push(data.find(d=>d.id==${id}));alert('Added to My Matches ⭐')" style="background:#0f172a;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-size:12px">⭐ Add to My Matches</button> <a href="https://youtube.com/results?search_query=${encodeURIComponent(m.title+' live')}" target="_blank" style="background:#0f6fff;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;text-decoration:none">📺 Watch Live</a></div><div style="margin-top:14px;background:#f8fafc;padding:10px;border-radius:10px"><b>Commentary:</b><br>• ${m.t1} dominating<br>• Last over: 4,6,1,W,4<br>• Crowd is buzzing!</div>`;
 document.getElementById('modal').classList.add('show');
 }
 function closeM(){document.getElementById('modal').classList.remove('show')}
