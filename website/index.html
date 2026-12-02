@@ -104,6 +104,34 @@
     document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
     e.target.classList.add('active');
   }))
+  async function loadLive() {
+  try {
+    const res = await fetch('/api/live-scores');
+    const matches = await res.json();
+    if(!matches[0]) return;
+    const m = matches[0];
+    
+    // Score update
+    const scoreEl = document.querySelector('.score') || document.querySelector('[class*="2-1"]');
+    if(scoreEl) scoreEl.innerText = `${m.score1} - ${m.score2}`;
+    
+    // Logos update
+    const imgs = document.querySelectorAll('img');
+    if(imgs.length >= 2){
+      // first 2 logos ni real logos tho replace
+      if(m.logo1) imgs[0].src = m.logo1;
+      if(m.logo2) imgs[1].src = m.logo2;
+    }
+    
+    // Minute update
+    const minuteEl = document.querySelector('.minute') || document.querySelector('[class*="78"]');
+    if(minuteEl) minuteEl.innerText = m.minute;
+    
+    console.log('Live updated:', m);
+  } catch(e){ console.log('live error', e); }
+}
+loadLive();
+setInterval(loadLive, 30000);
 </script>
 </body>
 </html>
