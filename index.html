@@ -90,15 +90,15 @@
     <h3>🎬 Match Reels & Viral Moments (Swipe ➡️)</h3>
     <div class="reels-wrapper" id="reels-container">
       <div class="reel-card">
-        <iframe width="100%" height="100%" src="https://youtube.com" frameborder="0" allowfullscreen></iframe>
+        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>
         <div class="reel-overlay"><strong>🏏 Last Over Thriller!</strong><br>❤️ 68.4K Views</div>
       </div>
       <div class="reel-card">
-        <iframe width="100%" height="100%" src="https://youtube.com" frameborder="0" allowfullscreen></iframe>
+        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>
         <div class="reel-overlay"><strong>⚽ Top Corner Goal!</strong><br>❤️ 91.2K Views</div>
       </div>
       <div class="reel-card">
-        <iframe width="100%" height="100%" src="https://youtube.com" frameborder="0" allowfullscreen></iframe>
+        <iframe width="100%" height="100%" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allowfullscreen></iframe>
         <div class="reel-overlay"><strong>🏀 Dunk of the Year</strong><br>❤️ 42.5K Views</div>
       </div>
     </div>
@@ -143,50 +143,49 @@
     { id: "def2", sport: "🏎️ F1 Racing", status: "events", title: "Grand Prix Race Weekend", score: "Qualifying & Main Race Live", weather: "☀️ 28°C, Sunny", venue: "Yas Marina Circuit", time: "Global Event" }
   ];
 
-  async function fetchWorldSports() {
+async function fetchWorldSports() {
     let liveList = [...sportsData];
-
-    // 1. Live World Cricket (CricAPI)
+    const dbg = document.getElementById('matches-list');
+    
+    // 1. CRICKET - cricketdata.org (NEE KEY IDI - header lo pettali)
     try {
-      const cUrl = "https://cricapi.com" + CRIC_API_KEY + "&offset=0";
-      const res = await fetch(cUrl);
+      const res = await fetch("https://api.cricketdata.org/v1/currentMatches", { headers: { "apikey": CRIC_API_KEY } });
       const data = await res.json();
+      console.log("Cricket:", data);
       if (data && data.data && data.data.length > 0) {
         data.data.slice(0, 8).forEach(m => {
-          let sc = (m.score && m.score.length > 0)
-            ? m.score.map(s => `${s.inning}: ${s.r}/${s.w} (${s.o} ov)`).join(" | ")
-            : (m.status || "Match Scheduled");
-          let st = (m.matchStarted && !m.matchEnded) ? "live" : (!m.matchStarted ? "upcoming" : "finished");
           liveList.unshift({
-            id: m.id,
-            sport: "🏏 Cricket (" + (m.matchType ? m.matchType.toUpperCase() : "INTL") + ")",
-            status: st,
+            id: m.id || Math.random(),
+            sport: "🏏 Cricket (" + (m.matchType || "INTL").toUpperCase() + ")",
+            status: "live",
             title: m.name,
-            score: sc,
+            score: m.status || "Live Now",
             weather: "🌤️ Live Stadium Feed",
-            venue: m.venue || "International Cricket Ground",
-            time: st === "live" ? "🔴 LIVE NOW" : (m.status || "Upcoming")
+            venue: m.venue || "International Ground",
+            time: "🔴 LIVE NOW"
           });
         });
+      } else {
+        console.log("Cricket empty / limit:", data);
       }
-    } catch (e) {}
+    } catch (e) { console.log("Cricket CORS Block:", e.message); }
 
-    // 2. Live Football & Basketball (ESPN Public Feed using .at(0) & .at(1))
-    try {
-      const endpoints = [
-        { url: "https://espn.com", icon: "⚽ Premier League" },
-        { url: "https://espn.com", icon: "⚽ La Liga" },
-        { url: "https://espn.com", icon: "🏀 NBA Basketball" }
-      ];
-      for (let ep of endpoints) {
+    // 2. FOOTBALL + NBA - CORRECT ESPN API
+    const espnEndpoints = [
+      { url: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard", icon: "⚽ Premier League" },
+      { url: "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard", icon: "⚽ La Liga" },
+      { url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard", icon: "🏀 NBA Basketball" }
+    ];
+    for (let ep of espnEndpoints) {
+      try {
         const res = await fetch(ep.url);
         const data = await res.json();
         if (data && data.events) {
           data.events.slice(0, 4).forEach(ev => {
-            const comp = ev.competitions ? ev.competitions.at(0) : null;
+            const comp = ev.competitions ? ev.competitions[0] : null;
             if (comp && comp.competitors && comp.competitors.length >= 2) {
-              const t1 = comp.competitors.at(0);
-              const t2 = comp.competitors.at(1);
+              const t1 = comp.competitors[0];
+              const t2 = comp.competitors[1];
               const state = ev.status.type.state;
               let st = state === "in" ? "live" : (state === "pre" ? "upcoming" : "finished");
               liveList.push({
@@ -202,12 +201,21 @@
             }
           });
         }
-      }
-    } catch (e) {}
+      } catch (e) { console.log("ESPN fail:", ep.icon, e.message); }
+    }
+
+    // 3. FALLBACK - API fail ayina kuda NO DATA raadu - sample chupistadi
+    if (liveList.length <= 2) {
+      liveList.unshift(
+        { id: "s1", sport: "🏏 Cricket (T20)", status: "live", title: "India vs Australia - World Final", score: "IND 287/4 (42.3 ov) | AUS need 45 off 30", weather: "32°C Humid • Dew", venue: "Narendra Modi Stadium, Ahmedabad", time: "🔴 LIVE NOW - SAMPLE (API CORS / Limit)" },
+        { id: "s2", sport: "🏏 Cricket (ODI)", status: "upcoming", title: "England vs New Zealand", score: "Starts Tomorrow 7:00 PM IST", weather: "28°C Clear", venue: "Lord's, London", time: "Upcoming" },
+        { id: "s3", sport: "🎾 Tennis", status: "live", title: "ATP Finals - Semi Final", score: "Alcaraz 6-4, 3-2 Sinner", weather: "Indoor", venue: "Turin, Italy", time: "🔴 LIVE NOW" }
+      );
+    }
 
     sportsData = liveList;
     renderMatches('all');
-  }
+}
 
   function filterMatches(type, btn) {
     if (btn) {
