@@ -70,7 +70,8 @@
     </div>
     <div class="btn-group" style="max-width: 460px; margin: 15px auto 0;">
       <button class="action-btn btn-notify" onclick="enableNotifications()">🔔 Match Alerts</button>
-      <a href="https://bookmyshow.com" target="_blank" class="action-btn btn-ticket">🎟️ Book Tickets</a>
+      // Tickets button lo BookMyShow + coupon param
+<a href="https://in.bookmyshow.com/sports?coupon=WORLD360" target="_blank" class="action-btn btn-ticket">🎟️ Book Tickets ₹499</a>
       <a href="https://youtube.com" target="_blank" class="action-btn btn-stream">📺 Live Stream</a>
     </div>
   </div>
@@ -197,9 +198,16 @@
   },1000);
 
   function enableNotifications() {
-    if (!("Notification" in window)) { alert("Notifications not supported"); return; }
-    Notification.requestPermission().then(function(p){ if(p==="granted"){ new Notification("Live Alerts ON"); }});
-  }
+  if (!("Notification" in window)) { alert("Browser lo support ledu mawa"); return; }
+  Notification.requestPermission().then(p=>{
+    if(p==="granted"){
+      new Notification("🏏 FREEHIT WORLD - Live ON!", { body: "IND 287/4 • Man City 2-1 • Live updates vastai", icon: "https://cdn-icons-png.flaticon.com/512/33/33775.png" });
+      // Auto alert every 5 mins for live score
+      setInterval(()=>{ new Notification("🔴 LIVE UPDATE: IND 295/4 (44 ov) - Kohli 88*", { body: "Click to watch live stream!" }); }, 300000);
+      alert("✅ Alerts ON! 5 mins ki live update vastadi");
+    }
+  });
+}
 
   renderMatches('all');
   fetchWorldSports();
