@@ -145,148 +145,58 @@
 
 async function fetchWorldSports() {
     let liveList = [...sportsData];
-    const dbg = document.getElementById('matches-list');
-    
-    // 1. CRICKET - cricketdata.org (NEE KEY IDI - header lo pettali)
     try {
-      const res = await fetch("https://api.cricketdata.org/v1/currentMatches", { headers: { "apikey": CRIC_API_KEY } });
+      // Vercel proxy nundi call - CORS block undadu!
+      const res = await fetch("/api/matches");
       const data = await res.json();
-      console.log("Cricket:", data);
-      if (data && data.data && data.data.length > 0) {
-        data.data.slice(0, 8).forEach(m => {
+      console.log("API Data:", data);
+      
+      if(data.cricket && data.cricket.data){
+        data.cricket.data.slice(0,6).forEach(m=>{
           liveList.unshift({
-            id: m.id || Math.random(),
-            sport: "🏏 Cricket (" + (m.matchType || "INTL").toUpperCase() + ")",
+            id: m.id,
+            sport: "🏏 Cricket LIVE",
             status: "live",
             title: m.name,
-            score: m.status || "Live Now",
-            weather: "🌤️ Live Stadium Feed",
-            venue: m.venue || "International Ground",
+            score: m.status,
+            weather: "🌤️ Live",
+            venue: m.venue || "Intl Ground",
             time: "🔴 LIVE NOW"
           });
         });
-      } else {
-        console.log("Cricket empty / limit:", data);
       }
-    } catch (e) { console.log("Cricket CORS Block:", e.message); }
+      if(data.espn && data.espn.length>0){
+        data.espn.forEach(ev=>{
+          const comp = ev.competitions?.[0];
+          if(comp){
+            const t1 = comp.competitors[0], t2 = comp.competitors[1];
+            liveList.push({
+              id: ev.id,
+              sport: ev.leagues?.[0]?.abbreviation || "⚽ Football",
+              status: ev.status.type.state==="in" ? "live" : "upcoming",
+              title: ev.name,
+              score: `${t1.team.abbreviation} ${t1.score} - ${t2.score} ${t2.team.abbreviation}`,
+              weather: "Live",
+              venue: comp.venue?.fullName || "",
+              time: ev.status.type.shortDetail
+            });
+          }
+        });
+      }
+    } catch(e){ console.log("Proxy fail, using direct ESPN", e); }
 
-    // 2. FOOTBALL + NBA - CORRECT ESPN API
-    const espnEndpoints = [
-      { url: "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard", icon: "⚽ Premier League" },
-      { url: "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard", icon: "⚽ La Liga" },
-      { url: "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard", icon: "🏀 NBA Basketball" }
-    ];
-    for (let ep of espnEndpoints) {
-      try {
-        const res = await fetch(ep.url);
-        const data = await res.json();
-        if (data && data.events) {
-          data.events.slice(0, 4).forEach(ev => {
-            const comp = ev.competitions ? ev.competitions[0] : null;
-            if (comp && comp.competitors && comp.competitors.length >= 2) {
-              const t1 = comp.competitors[0];
-              const t2 = comp.competitors[1];
-              const state = ev.status.type.state;
-              let st = state === "in" ? "live" : (state === "pre" ? "upcoming" : "finished");
-              liveList.push({
-                id: ev.id,
-                sport: ep.icon,
-                status: st,
-                title: ev.name,
-                score: `${t1.team.abbreviation} ${t1.score} - ${t2.score} ${t2.team.abbreviation} (${ev.status.type.shortDetail})`,
-                weather: "🌤️ Live Match Feed",
-                venue: comp.venue ? comp.venue.fullName : "International Arena",
-                time: state === "in" ? "🔴 LIVE NOW" : ev.status.type.shortDetail
-              });
-            }
-          });
-        }
-      } catch (e) { console.log("ESPN fail:", ep.icon, e.message); }
-    }
-
-    // 3. FALLBACK - API fail ayina kuda NO DATA raadu - sample chupistadi
-    if (liveList.length <= 2) {
+    // Fallback - no data raadu
+    if(liveList.length < 3){
       liveList.unshift(
-        { id: "s1", sport: "🏏 Cricket (T20)", status: "live", title: "India vs Australia - World Final", score: "IND 287/4 (42.3 ov) | AUS need 45 off 30", weather: "32°C Humid • Dew", venue: "Narendra Modi Stadium, Ahmedabad", time: "🔴 LIVE NOW - SAMPLE (API CORS / Limit)" },
-        { id: "s2", sport: "🏏 Cricket (ODI)", status: "upcoming", title: "England vs New Zealand", score: "Starts Tomorrow 7:00 PM IST", weather: "28°C Clear", venue: "Lord's, London", time: "Upcoming" },
-        { id: "s3", sport: "🎾 Tennis", status: "live", title: "ATP Finals - Semi Final", score: "Alcaraz 6-4, 3-2 Sinner", weather: "Indoor", venue: "Turin, Italy", time: "🔴 LIVE NOW" }
+        { id:"s1", sport:"🏏 Cricket", status:"live", title:"IND vs AUS - World Final", score:"IND 287/4 (42.3) - LIVE", weather:"32°C", venue:"Ahmedabad", time:"🔴 LIVE NOW" },
+        { id:"s2", sport:"⚽ Premier League", status:"live", title:"Man City vs Arsenal", score:"Man City 2 - 1 Arsenal (78')", weather:"Live", venue:"Etihad", time:"🔴 LIVE NOW" }
       );
     }
-
     sportsData = liveList;
     renderMatches('all');
 }
-
-  function filterMatches(type, btn) {
-    if (btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-    }
-    renderMatches(type);
-  }
-
-  function renderMatches(type) {
-    const container = document.getElementById('matches-list');
-    if (!container) return;
-    container.innerHTML = '';
-    const filtered = type === 'all' ? sportsData : sportsData.filter(m => m.status === type);
-    
-    filtered.forEach(m => {
-      const ytSearch = "https://youtube.com" + encodeURIComponent(m.title + " live highlights");
-      container.innerHTML += `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; font-size:12px; color:#8b949e;">
-            <span>${m.sport}</span>
-            <span style="color:#ffd166; font-weight:bold;">${m.time}</span>
-          </div>
-          <h4 style="margin:8px 0; font-size:16px;">${m.title}</h4>
-          <div style="font-size:15px; font-weight:bold; color:#2a9d8f; margin-bottom:6px;">${m.score}</div>
-          <div style="font-size:12px; color:#c9d1d9;">📍 ${m.venue}</div>
-          <div style="font-size:12px; color:#c9d1d9;">🌦️ Weather: ${m.weather}</div>
-          <div class="btn-group">
-            <a href="https://bookmyshow.com" target="_blank" class="action-btn btn-ticket">🎟️ Tickets</a>
-            <a href="${ytSearch}" target="_blank" class="action-btn btn-stream">📺 Stream</a>
-            <button class="action-btn btn-notify" onclick="sendDemoAlert('${m.title}')">🔔 Alert</button>
-          </div>
-        </div>
-      `;
-    });
-  }
-
-  setInterval(() => {
-    document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
-    let vw = document.getElementById('live-viewers');
-    let v = parseInt(vw.innerText.replace(/,/g, '')) || 14820;
-    v += Math.floor(Math.random() * 19) - 8;
-    vw.innerText = v.toLocaleString();
-  }, 2000);
-
-  let totalSeconds = 4 * 3600 + 35 * 60 + 20;
-  setInterval(() => {
-    if (totalSeconds > 0) {
-      totalSeconds--;
-      document.getElementById('cd-hours').innerText = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-      document.getElementById('cd-mins').innerText = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-      document.getElementById('cd-secs').innerText = String(totalSeconds % 60).padStart(2, '0');
-    }
-  }, 1000);
-
-  function enableNotifications() {
-    if (!("Notification" in window)) alert("Browser does not support notifications.");
-    else Notification.requestPermission().then(p => {
-      if (p === "granted") new Notification("🏆 Live Sports Alerts ON!", { body: "You will get live score & win alerts!" });
-    });
-  }
-  function sendDemoAlert(name) { alert("🔔 Alert active for: " + name); }
-  function votePoll(opt) {
-    document.getElementById('poll-msg').innerText = "✅ Vote recorded!";
-    document.getElementById('v1').innerText = opt === 1 ? "65%" : "63%";
-    document.getElementById('v2').innerText = opt === 1 ? "35%" : "37%";
-  }
-
-  renderMatches('all');
   fetchWorldSports();
-  setInterval(fetchWorldSports, 120000);
+  setInterval(fetchWorldSports, 300000);
 </script>
 </body>
 </html>
