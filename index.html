@@ -85,71 +85,69 @@ let currentSport='Soccer';
 function vote(btn){ document.querySelectorAll('.vote-btn').forEach(b=>b.style.background='#1a1a1a'); btn.style.background='#00FF7A'; btn.style.color='#000'; alert('Vote counted! Thanks for voting on KhelScorer'); }
 
 // --- REAL API: TheSportsDB (Free, No Key Needed) ---
+// --- NEW: ESPN API - Free, No Key, Works on Vercel ---
 async function loadLive(sport){
   currentSport=sport;
   const badge=document.getElementById('live-badge');
   const watching=document.getElementById('watching');
   const list=document.getElementById('matches-list');
-  badge.innerText='LOADING • '+sport.toUpperCase()+' • TheSportsDB';
-  list.innerHTML='<p class="text-center text-zinc-500 text-sm py-4">Fetching live scores...</p>';
+  badge.innerText='LOADING • '+sport.toUpperCase()+' • ESPN LIVE';
+  
+  // Sport -> ESPN League Map
+  let url = '';
+  if(sport==='Cricket') url = 'https://site.api.espn.com/apis/site/v2/sports/cricket/ipl/scoreboard';
+  else if(sport==='Basketball') url = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+  else if(sport==='American Football') url = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';
+  else if(sport==='Motorsport') url = 'https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard';
+  else url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard'; // Football Default
+
   try{
-    // Try Live Scores First
-    let res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/livescore.php?s=${encodeURIComponent(sport)}`);
+    let res = await fetch(url);
     let data = await res.json();
     let events = data.events || [];
 
-    // If no live, show next / recent matches
     if(events.length===0){
-      let res2 = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4328`);
-      let data2 = await res2.json();
-      // Fallback to search for IPL/Cricket if needed
-      if(sport==='Cricket'){
-        let r3 = await fetch(`https://www.thesportsdb.com/api/v1/json/3/search_all_teams.php?l=Indian%20Premier%20League`);
-        let d3 = await r3.json();
-      }
-      badge.innerText='NO LIVE NOW • '+sport.toUpperCase()+' • Next Match Soon';
-      watching.innerText='● No live match - Check back soon';
-      list.innerHTML=`<div class="bg-zinc-900 rounded-2xl p-4 text-center border border-zinc-800"><p class="font-bold">No Live ${sport} Match Right Now</p><p class="text-xs text-zinc-500 mt-1">KhelScorer auto-refreshes every 30 sec. Next match will appear here automatically.</p><p class="text-xs neon mt-2">Tip: Try Football / Cricket tabs - One will be live now</p></div>`;
+      badge.innerText='NO LIVE NOW • '+sport.toUpperCase();
+      watching.innerText='● No live match right now';
+      list.innerHTML=`<div class="bg-zinc-900 rounded-2xl p-4 text-center border border-zinc-800"><p class="font-bold">No Live ${sport} Match Right Now</p><p class="text-xs text-zinc-500 mt-1">KhelScorer auto-refreshes every 30 sec.</p></div>`;
       document.getElementById('score-display').innerText='- : -';
       return;
     }
 
     document.getElementById('live-count').innerText=events.length;
-    const m = events[0];
-    document.getElementById('team1-abbr').innerText=(m.strHomeTeam||'HOME').substring(0,3).toUpperCase();
-    document.getElementById('team1-name').innerText=m.strHomeTeam;
-    document.getElementById('team2-abbr').innerText=(m.strAwayTeam||'AWAY').substring(0,3).toUpperCase();
-    document.getElementById('team2-name').innerText=m.strAwayTeam;
-    document.getElementById('score-display').innerText=`${m.intHomeScore ?? '-'} : ${m.intAwayScore ?? '-'}`;
-    document.getElementById('venue-display').innerText=m.strVenue || m.strLeague;
-    document.getElementById('status-display').innerText=(m.strStatus||'LIVE')+' • '+ (m.strProgress||'');
-    if(m.strHomeTeamBadge) document.getElementById('logo1-img').src=m.strHomeTeamBadge;
-    if(m.strAwayTeamBadge) document.getElementById('logo2-img').src=m.strAwayTeamBadge;
-    badge.innerText='🔴 LIVE • '+ (m.strLeague||sport).toUpperCase();
-    watching.innerText='● '+(m.strProgress||'LIVE')+' • Live from API';
+    const ev = events[0];
+    const comp = ev.competitions[0];
+    const home = comp.competitors.find(c=>c.homeAway==='home');
+    const away = comp.competitors.find(c=>c.homeAway==='away');
 
-    list.innerHTML=events.slice(0,10).map(x=>`
-      <div class="bg-zinc-900 rounded-2xl p-3 flex justify-between items-center border border-zinc-800">
-        <div class="flex items-center gap-2 w-[35%]"><img src="${x.strHomeTeamBadge||''}" onerror="this.style.display='none'" class="w-7 h-7 bg-white rounded-full p-1 object-contain"><span class="font-bold text-sm truncate">${x.strHomeTeam}</span></div>
-        <div class="text-center"><p class="font-black">${x.intHomeScore ?? '-'} - ${x.intAwayScore ?? '-'}</p><p class="text-[10px] text-[#00FF7A]">${x.strStatus||'LIVE'} • ${x.strProgress||''}</p></div>
-        <div class="flex items-center gap-2 justify-end w-[35%]"><span class="font-bold text-sm truncate">${x.strAwayTeam}</span><img src="${x.strAwayTeamBadge||''}" onerror="this.style.display='none'" class="w-7 h-7 bg-white rounded-full p-1 object-contain"></div>
-      </div>`).join('');
+    document.getElementById('team1-abbr').innerText=home.team.abbreviation || home.team.shortDisplayName;
+    document.getElementById('team1-name').innerText=home.team.displayName;
+    document.getElementById('team2-abbr').innerText=away.team.abbreviation || away.team.shortDisplayName;
+    document.getElementById('team2-name').innerText=away.team.displayName;
+    document.getElementById('score-display').innerText=`${home.score ?? '-'} : ${away.score ?? '-'}`;
+    document.getElementById('venue-display').innerText=ev.name || comp.venue?.fullName || 'KhelScorer Live';
+    document.getElementById('status-display').innerText=(comp.status?.type?.shortDetail || 'LIVE');
+    if(home.team.logo) document.getElementById('logo1-img').src=home.team.logo;
+    if(away.team.logo) document.getElementById('logo2-img').src=away.team.logo;
+    badge.innerText='🔴 LIVE • '+(ev.league?.name || sport).toUpperCase();
+    watching.innerText='● '+(comp.status?.type?.shortDetail || 'LIVE')+' • ESPN Live';
+
+    list.innerHTML=events.slice(0,10).map(e=>{
+      const c=e.competitions[0];
+      const h=c.competitors.find(x=>x.homeAway==='home');
+      const a=c.competitors.find(x=>x.homeAway==='away');
+      return `<div class="bg-zinc-900 rounded-2xl p-3 flex justify-between items-center border border-zinc-800">
+        <div class="flex items-center gap-2 w-[35%]"><img src="${h.team.logo||''}" class="w-7 h-7 bg-white rounded-full p-1 object-contain"><span class="font-bold text-sm truncate">${h.team.shortDisplayName}</span></div>
+        <div class="text-center"><p class="font-black">${h.score ?? '-'} - ${a.score ?? '-'}</p><p class="text-[10px] text-[#00FF7A]">${c.status?.type?.shortDetail||'LIVE'}</p></div>
+        <div class="flex items-center gap-2 justify-end w-[35%]"><span class="font-bold text-sm truncate">${a.team.shortDisplayName}</span><img src="${a.team.logo||''}" class="w-7 h-7 bg-white rounded-full p-1 object-contain"></div>
+      </div>`
+    }).join('');
   }catch(e){
     console.error(e);
-    watching.innerText='Offline - API Blocked? Try opening via https';
-    list.innerHTML='<p class="text-center text-red-400 text-sm py-4">API not loading - Check internet / Open in Chrome. Dummy: SRH 185/4 vs MI 180/6</p>';
+    watching.innerText='Offline - Try Refresh';
+    list.innerHTML='<p class="text-center text-red-400 text-sm py-4">Still loading... Check internet & refresh</p>';
   }
 }
-
-document.querySelectorAll('#pills-container button').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('#pills-container button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    const sport=btn.dataset.sport || 'Soccer';
-    loadLive(sport);
-  });
-});
-
 document.getElementById('apk-btn').addEventListener('click',()=>{
   if(navigator.share){ navigator.share({title:'KhelScorer',text:'Har Khel, Har Score, Ek Jagah - KhelScorer',url:location.href}); }
   else{ alert('Add to Home Screen:\n1. Browser menu (3 dots)\n2. Add to Home Screen / Install App\n3. Open like real app!'); }
