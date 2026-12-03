@@ -103,35 +103,46 @@
   document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',e=>{
     document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
     e.target.classList.add('active');
-  }))
-  async function loadLive() {
-  try {
-    const res = await fetch('/api/live-scores');
-    const matches = await res.json();
-    if(!matches[0]) return;
-    const m = matches[0];
-    
-    // Score update
-    const scoreEl = document.querySelector('.score') || document.querySelector('[class*="2-1"]');
-    if(scoreEl) scoreEl.innerText = `${m.score1} - ${m.score2}`;
-    
-    // Logos update
-    const imgs = document.querySelectorAll('img');
-    if(imgs.length >= 2){
-      // first 2 logos ni real logos tho replace
-      if(m.logo1) imgs[0].src = m.logo1;
-      if(m.logo2) imgs[1].src = m.logo2;
-    }
-    
-    // Minute update
-    const minuteEl = document.querySelector('.minute') || document.querySelector('[class*="78"]');
-    if(minuteEl) minuteEl.innerText = m.minute;
-    
-    console.log('Live updated:', m);
-  } catch(e){ console.log('live error', e); }
+  }))async function loadLive(sport='football'){
+  const res = await fetch(`/api/live-scores?sport=${sport}`);
+  const matches = await res.json();
+  const container = document.getElementById('matches-list');
+  if(container){
+    container.innerHTML = matches.map(m=>`
+      <div class="card p-3 flex justify-between items-center">
+        <div class="flex items-center gap-2"><img src="${m.logo1}" class="w-8 h-8 bg-white rounded-full p-1"><span class="font-bold text-sm">${m.team1}</span></div>
+        <div class="text-center"><p class="font-black">${m.score1}-${m.score2}</p><p class="text-[10px] text-zinc-500">${m.minute}</p></div>
+        <div class="flex items-center gap-2"><span class="font-bold text-sm">${m.team2}</span><img src="${m.logo2}" class="w-8 h-8 bg-white rounded-full p-1"></div>
+      </div>`).join('');
+  }
+  // hero update
+  if(matches[0]){
+    document.getElementById('team1').innerText=matches[0].team1;
+    document.getElementById('team2').innerText=matches[0].team2;
+    document.getElementById('score').innerText=`${matches[0].score1} - ${matches[0].score2}`;
+    document.getElementById('logo1').src=matches[0].logo1;
+    document.getElementById('logo2').src=matches[0].logo2;
+  }
 }
-loadLive();
-setInterval(loadLive, 30000);
+
+// Pills working
+document.querySelectorAll('.pill').forEach(p=>{
+  p.addEventListener('click', e=>{
+    document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
+    e.target.classList.add('active');
+    const txt = e.target.innerText.toLowerCase();
+    if(txt.includes('cricket')||txt.includes('ipl')) loadLive('cricket');
+    else loadLive('football');
+  })
+})
+
+// APK button working
+document.querySelector('button')?.addEventListener('click',()=>{
+  alert('App coming soon! Add to Home Screen for PWA!');
+})
+
+loadLive('football');
+setInterval(()=>loadLive('football'),30000);
 </script>
 </body>
 </html>
