@@ -102,22 +102,23 @@
     document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
     e.target.classList.add('active');
   }))
- async function loadLive(){
-  const res = await fetch('/api/live-scores');
-  const matches = await res.json();
-  
-  // First match ni top card lo chupinchu
-  const m = matches[0];
-  if(m){
-    // Score update - neeku kanipistunna selector
-    document.body.innerHTML = document.body.innerHTML.replace('RMA 2-1 MCI', `${m.team1} ${m.score1}-${m.score2} ${m.team2}`);
+   async function loadLive(){
+    try{
+      const res = await fetch('/api/live-scores');
+      const matches = await res.json();
+      if(!matches[0]) return;
+      const m = matches[0];
+      document.getElementById('team1').innerText = m.team1;
+      document.getElementById('team2').innerText = m.team2;
+      document.getElementById('score').innerText = `${m.score1} - ${m.score2}`;
+      document.getElementById('logo1').src = m.logo1;
+      document.getElementById('logo2').src = m.logo2;
+      document.getElementById('live-meta').innerText = `LIVE • ${m.league} • ${m.minute}`;
+      document.getElementById('venue').innerText = m.isLive ? '● LIVE' : 'Upcoming';
+    }catch(e){}
   }
-  
-  // All matches list create chey (optional)
-  console.log(matches);
-}
-loadLive();
-setInterval(loadLive, 30000);
+  loadLive();
+  setInterval(loadLive, 30000);
 </script>
 </body>
 </html>
