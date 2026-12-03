@@ -102,19 +102,18 @@
     document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
     e.target.classList.add('active');
   }))
-   async function loadLive(){
+  async function loadLive(){
     try{
       const res = await fetch('/api/live-scores');
-      const matches = await res.json();
-      if(!matches[0]) return;
-      const m = matches[0];
+      const m = (await res.json())[0];
+      if(!m) return;
       document.getElementById('team1').innerText = m.team1;
       document.getElementById('team2').innerText = m.team2;
       document.getElementById('score').innerText = `${m.score1} - ${m.score2}`;
       document.getElementById('logo1').src = m.logo1;
       document.getElementById('logo2').src = m.logo2;
       document.getElementById('live-meta').innerText = `LIVE • ${m.league} • ${m.minute}`;
-      document.getElementById('venue').innerText = m.isLive ? '● LIVE' : 'Upcoming';
+      document.getElementById('venue').innerText = m.isLive ? '● LIVE NOW' : m.minute;
     }catch(e){}
   }
   loadLive();
