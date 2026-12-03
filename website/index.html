@@ -100,49 +100,60 @@
   </aside>
 </main>
 <script>
-  document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',e=>{
-    document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
-    e.target.classList.add('active');
-  }))async function loadLive(sport='football'){
-  const res = await fetch(`/api/live-scores?sport=${sport}`);
-  const matches = await res.json();
-  const container = document.getElementById('matches-list');
-  if(container){
-    container.innerHTML = matches.map(m=>`
-      <div class="card p-3 flex justify-between items-center">
-        <div class="flex items-center gap-2"><img src="${m.logo1}" class="w-8 h-8 bg-white rounded-full p-1"><span class="font-bold text-sm">${m.team1}</span></div>
-        <div class="text-center"><p class="font-black">${m.score1}-${m.score2}</p><p class="text-[10px] text-zinc-500">${m.minute}</p></div>
-        <div class="flex items-center gap-2"><span class="font-bold text-sm">${m.team2}</span><img src="${m.logo2}" class="w-8 h-8 bg-white rounded-full p-1"></div>
-      </div>`).join('');
+let currentSport='football';
+async function loadLive(sport){
+  currentSport=sport;
+  const res=await fetch(`/api/live-scores?sport=${sport}`);
+  const data=await res.json();
+  
+  // empty handling
+  if(data[0]?.empty){
+    document.getElementById('live-badge').innerText='NEXT • '+data[0].league;
+    document.getElementById('watching').innerText=data[0].message;
+    return;
   }
-  // hero update
-  if(matches[0]){
-    document.getElementById('team1').innerText=matches[0].team1;
-    document.getElementById('team2').innerText=matches[0].team2;
-    document.getElementById('score').innerText=`${matches[0].score1} - ${matches[0].score2}`;
-    document.getElementById('logo1').src=matches[0].logo1;
-    document.getElementById('logo2').src=matches[0].logo2;
+
+  const m=data[0];
+  document.getElementById('team1-abbr').innerText=m.team1;
+  document.getElementById('team2-abbr').innerText=m.team2;
+  document.getElementById('score-display').innerText=`${m.score1} - ${m.score2}`;
+  document.getElementById('venue-display').innerText=m.venue || m.league;
+  document.getElementById('logo1-img').src=m.logo1;
+  document.getElementById('logo2-img').src=m.logo2;
+  document.getElementById('live-badge').innerText='LIVE • '+m.league;
+  document.getElementById('watching').innerText='● '+m.minute;
+
+  // list
+  const list=document.getElementById('matches-list');
+  if(list){
+    list.innerHTML=data.map(x=>`
+      <div class="bg-zinc-900 rounded-2xl p-3 flex justify-between items-center border border-zinc-800">
+        <div class="flex items-center gap-2"><img src="${x.logo1}" class="w-7 h-7 bg-white rounded-full p-1"><span class="font-bold text-sm">${x.team1}</span></div>
+        <div class="text-center"><p class="font-black">${x.score1}-${x.score2}</p><p class="text-[10px] text-zinc-500">${x.minute}</p></div>
+        <div class="flex items-center gap-2"><span class="font-bold text-sm">${x.team2}</span><img src="${x.logo2}" class="w-7 h-7 bg-white rounded-full p-1"></div>
+      </div>`).join('');
   }
 }
 
-// Pills working
-document.querySelectorAll('.pill').forEach(p=>{
-  p.addEventListener('click', e=>{
-    document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
-    e.target.classList.add('active');
-    const txt = e.target.innerText.toLowerCase();
-    if(txt.includes('cricket')||txt.includes('ipl')) loadLive('cricket');
-    else loadLive('football');
-  })
-})
+// Make sure your HTML has these IDs: logo1-img, logo2-img, team1-abbr, team2-abbr, score-display, venue-display, live-badge, watching, matches-list
 
-// APK button working
-document.querySelector('button')?.addEventListener('click',()=>{
-  alert('App coming soon! Add to Home Screen for PWA!');
-})
+// Pills click - PROPER WORKING
+document.querySelectorAll('button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const t=btn.innerText;
+    document.querySelectorAll('button').forEach(b=>b.classList.remove('bg-white','text-black'));
+    if(t.includes('Cricket')){ btn.classList.add('bg-white','text-black'); loadLive('cricket'); }
+    else if(t.includes('UCL')){ btn.classList.add('bg-white','text-black'); loadLive('ucl'); }
+    else if(t.includes('Football')||t.includes('Live')||t.includes('All')){ btn.classList.add('bg-white','text-black'); loadLive('football'); }
+    else if(t.includes('Download')||t.includes('APK')){
+      if(navigator.share){ navigator.share({title:'Global Sports',url:location.href}); }
+      else{ alert('Add to Home Screen: Browser menu -> Add to Home Screen'); }
+    }
+  });
+});
 
 loadLive('football');
-setInterval(()=>loadLive('football'),30000);
+setInterval(()=>loadLive(currentSport),30000);
 </script>
 </body>
 </html>
